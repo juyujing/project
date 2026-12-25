@@ -1,0 +1,69 @@
+/* Walkthrough of one training step. Grey = kept text and L_C, green = boundary side, orange = price. */
+.step{margin:2.2rem 0 2.4rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:1.3rem 0 1.4rem;font-family:var(--sans);font-size:1.0625rem;line-height:1.5}
+.step p{margin:0}
+.step-title{font-weight:600}
+.step .step-key{max-width:46rem;margin-top:.35rem;color:var(--muted)}
+.step-key b{color:var(--ink);font-weight:600}
+.step .set{display:inline-block;width:1.5em;height:1.5em;border:.1em solid var(--base);border-radius:50%;font:italic 400 .95em/1.36em var(--serif);text-align:center;color:var(--ink);background:var(--bg);vertical-align:.02em}
+.step .set.e,.step .set.a{border-color:var(--dt)}
+.step i{font-family:var(--serif);font-size:1.06em;line-height:1}
+/* tabs */
+.step-tabs{display:flex;gap:1.6rem;margin:1.2rem 0 0;border-bottom:1px solid var(--rule)}
+.step-tabs[hidden]{display:none}
+.step-tabs button{appearance:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:.65rem 0 .5rem;color:var(--muted);font-weight:400;font-size:1.0625rem;cursor:pointer;text-align:left}
+.step-tabs button:hover{color:var(--ink)}
+.step-tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--dt)}
+/* reserve the bold width so the tabs do not shift */
+.step-tabs button::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:600}
+/* panels */
+.step-panel{padding-top:1.1rem}
+.step-panel+.step-panel{margin-top:1.3rem;border-top:1px solid var(--rule)}
+.step .step-case{font-weight:600;font-size:1.15rem;margin-bottom:.3rem}
+.step dl{margin:0}
+.step dl>div{display:grid;grid-template-columns:12.5rem minmax(0,1fr);gap:0 1.5rem;padding:.62rem 0}
+.step dt{color:var(--muted)}
+.step dd{margin:0;max-width:41rem}
+.step .say{font-family:var(--serif);font-size:1.25rem;line-height:1.5}
+.say p+p{margin-top:.3rem}
+.say .set{font-size:.95rem}
+.seg{-webkit-box-decoration-break:clone;box-decoration-break:clone;text-decoration:none}
+.seg.k{border-bottom:2px solid var(--base)}
+.seg.e{text-decoration:line-through;text-decoration-color:var(--dt);text-decoration-thickness:2px;color:var(--muted)}
+.seg.a{padding:.08em .3em;background:var(--dt-soft);border-bottom:2px solid var(--dt)}
+.seg.ph{font-style:italic}
+.say .new{font-family:var(--sans);font-size:1rem;color:var(--muted);margin-right:.25rem}
+.step .price{display:inline-block;color:var(--route);font-weight:600;white-space:nowrap}
+/* split bar */
+.split{display:flex;gap:2px;height:.85rem;margin:.36rem 0 .55rem;overflow:hidden}
+.split span{display:block;flex:1 1 0}
+.split .lc{background:var(--base)}
+.split .lb{background:var(--dt);transform-origin:right}
+.split.sp .lc{flex-grow:13}
+.split.sp .lb{flex-grow:7}
+.step .terms{list-style:none;margin:0;padding:0}
+.terms li{position:relative;padding-left:1.25rem}
+.terms li+li{margin-top:.15rem}
+.terms li::before{content:"";position:absolute;left:0;top:.42em;width:.75em;height:.75em;background:var(--base)}
+.terms .lb::before{background:var(--dt)}
+.terms b{font-weight:600}
+.step sub{font-size:.72em;line-height:0}
+.step .ill{color:var(--muted);margin-top:.15rem}
+/* with script: one case at a time, all sharing one box so the page does not move */
+.step.live .step-case{display:none}
+.step.live .step-panels{display:grid}
+.step.live .step-panel{grid-area:1/1;margin:0;border:0;padding-top:.8rem;visibility:hidden}
+.step.live .step-panel.on{visibility:visible}
+@media (prefers-reduced-motion:no-preference){
+  .step.play .on .split .lb{animation:step-fill .4s cubic-bezier(.2,.7,.2,1)}
+  .step.play .on .seg.e{animation:step-strike .4s ease-out}
+}
+@keyframes step-fill{from{transform:scaleX(0)}}
+@keyframes step-strike{from{text-decoration-color:transparent;color:var(--ink)}}
+@media (max-width:46rem){
+  .step-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}
+  .step-tabs button{margin-bottom:0}
+  .step dl>div{grid-template-columns:minmax(0,1fr);padding:.5rem 0}
+  .step .say{font-size:1.2rem}
+  .step.live .step-panel{display:none}
+  .step.live .step-panel.on{display:block}
+}

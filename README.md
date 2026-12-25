@@ -8,9 +8,20 @@ GitHub Pages default URL: https://juyujing.github.io/project/ (redirects to the 
 
 GitHub Pages does not provide nested hostnames such as `project.juyujing.github.io`.
 
+## Homepage
+
+`index.html` is the DT-OPD project page (static, English, no build step). Its files are in `assets/`:
+
+- `site.css`: page style and colours, light and dark.
+- `step.css`, `step.js`: the training-step walkthrough.
+- `charts.css`, `charts.js`: the result charts. They read their numbers from the tables in `index.html`, so a result is edited in one place, the table.
+- `architecture-light.svg`, `architecture-dark.svg`: the model architecture figure.
+- `og.png`, `favicon.svg`: link preview and tab icon.
+
+The tables follow the public model card at https://huggingface.co/Yuzuki-0721/dt-opd.
+
 ## Where to put website content
 
-- Replace `index.html` for the project portal homepage.
 - Put each standalone website in a separate folder, for example `demo/index.html` and `demo/assets/`.
 - That website will be available at `https://project.juyujing.com/demo/`.
 - Use relative asset URLs (`./assets/image.jpg`) so each website works in its folder.

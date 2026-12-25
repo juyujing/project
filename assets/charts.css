@@ -1,0 +1,55 @@
+/* Result charts. Hidden without JavaScript; the tables carry the same data. */
+.chart[hidden]{display:none}
+.chart{font-family:var(--sans);margin:2rem 0 2.6rem}
+.chart-panels{display:grid;grid-template-columns:minmax(0,1fr);gap:2.6rem}
+@media (min-width:70rem){.chart-panels{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:3rem}}
+.chart-title{font-weight:600;font-size:1.0625rem;line-height:1.35;margin:0 0 .5rem}
+.chart-axes{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:0 0 .9rem}
+.chart-axes label{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .5rem;font-size:1rem;color:var(--muted)}
+.chart-axes select{font:400 1rem/1.3 var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.35rem .5rem;max-width:100%}
+.chart-marks{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin:0 0 .9rem;font-size:1rem;line-height:1.4;color:var(--muted)}
+.chart-marks span{display:inline-flex;align-items:center;gap:.4rem}
+.chart-marks svg,.chart-key svg{flex:none;width:16px;height:16px;overflow:visible}
+.chart-plot{position:relative}
+.chart-plot>svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart-key{list-style:none;margin:.9rem 0 0;padding:0;font-size:1rem;line-height:1.35;display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:0 1rem}
+.chart-key:empty{display:none}
+.chart-key button{display:flex;gap:.5rem;align-items:center;width:100%;text-align:left;font:400 1rem/1.35 var(--sans);color:var(--ink);background:none;border:0;border-radius:3px;padding:.28rem .3rem;cursor:pointer}
+.chart-key button.on{background:var(--soft)}
+.chart-key .num{min-width:1.3rem;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+/* svg */
+.chart text{font-family:var(--sans);font-size:14px;fill:var(--ink)}
+.chart .tick{fill:var(--muted);font-variant-numeric:tabular-nums}
+.chart .axis-t{fill:var(--muted)}
+.chart .lab-dt,.chart .row-t{font-weight:600}
+.chart .better{font-weight:600;fill:var(--ink)}
+.chart .grid{stroke:var(--rule);stroke-width:1}
+.chart .base{stroke:var(--line);stroke-width:1}
+.chart .lab text,.chart text.lab{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.chart .leader{stroke:var(--line);stroke-width:1;fill:none}
+.chart .err{stroke:var(--dt);stroke-width:1.3;fill:none}
+.chart .hit{fill:transparent}
+.m-fill{stroke:var(--bg);stroke-width:1.5;stroke-linejoin:round}
+.m-open{fill:var(--bg);stroke-width:2;stroke-linejoin:round}
+.m-line{fill:none;stroke-width:3;stroke-linecap:round}
+.m-back{fill:none;stroke:var(--bg);stroke-width:6;stroke-linecap:round}
+.k-dt.m-fill{fill:var(--dt)} .k-dt.m-line,.k-dt.m-open{stroke:var(--dt)}
+.k-base.m-fill{fill:var(--base)} .k-base.m-line,.k-base.m-open{stroke:var(--base)}
+.k-start.m-open{stroke:var(--ink)}
+.chart .bar-dt{fill:var(--dt)} .chart .bar-base{fill:var(--base)} .chart .bar-start{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.chart .pt{cursor:pointer;outline:none}
+.chart .pt,.chart .lab{transition:opacity .12s}
+.chart .focus{fill:none;stroke:none}
+.chart .on .focus{stroke:var(--ink);stroke-width:1.5}
+.chart .pt:focus-visible .focus{stroke:var(--dt);stroke-width:2.5}
+.chart .has-on .pt:not(.on),.chart .has-on .lab:not(.on),.chart .has-on .err[data-r]:not(.on){opacity:.28}
+@media (prefers-reduced-motion:reduce){.chart .pt,.chart .lab{transition:none}}
+.chart-tip{position:absolute;z-index:3;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.5rem .7rem;font-size:1rem;line-height:1.35;width:max-content;max-width:min(19rem,100%)}
+.chart-tip[hidden]{display:none}
+.chart-tip b{font-weight:600;font-variant-numeric:tabular-nums}
+.chart-tip div{color:var(--muted)}
+.chart-tip div b{color:var(--ink);margin-right:.35rem}
+.chart-tip .who{color:var(--ink);font-weight:600;margin-bottom:.15rem}
+tr.hl>*,tr.hl>th:first-child{background:var(--soft);box-shadow:inset 0 1px 0 var(--ink),inset 0 -1px 0 var(--ink)}
+tr.dt.hl>*,tr.dt.hl>th:first-child{background:var(--dt-soft)}
+@media (forced-colors:active){.k-dt.m-fill,.bar-dt{fill:Highlight!important}.k-base.m-fill,.bar-base{fill:CanvasText!important}}
