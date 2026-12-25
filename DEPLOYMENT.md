@@ -8,19 +8,11 @@
 - Cloudflare DNS: CNAME `project` to `juyujing.github.io`.
 - Cloudflare configuration rule: `Project HTTPS - Full Strict`, matching only `http.host eq "project.juyujing.com"`, with SSL Strict. The parent domain's existing encryption mode is preserved.
 
-## Setup status — 2026-11-12
+## Setup status — 2026-12-25
 
-The portal source is committed and deployed. Public DNS returns the new CNAME, and GitHub's DNS check has passed. A subsequent Pages build was requested after an earlier generic build error and completed successfully.
+The `CNAME` file is back in the repository and GitHub Pages serves `main` at `project.juyujing.com`. The `project` DNS record is proxied by Cloudflare, which serves HTTPS to visitors. `https://juyujing.github.io/project/` redirects to the domain.
 
-GitHub's domain certificate is still pending in state `new`. The project DNS record remains DNS-only while the origin certificate is being issued. Do not claim HTTPS is live or enable proxying with an invalid origin certificate.
-
-Once the certificate is approved:
-
-1. Enable Enforce HTTPS for `juyujing/project`.
-2. Check HTTPS certificate validation for `project.juyujing.com`.
-3. Enable Cloudflare proxying for the `project` CNAME only.
-4. Verify the project portal, its assets, HTTP-to-HTTPS redirection, and the default GitHub Pages URL.
-5. Update this status after verification.
+GitHub's own certificate for the domain is in state `new`, and Enforce HTTPS is off, so `http://` requests are not redirected to `https://`. Once the certificate is approved, enable Enforce HTTPS for `juyujing/project` and update this status.
 
 ## Content layout
 
