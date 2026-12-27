@@ -34,7 +34,7 @@
 <header class="top wrap">
 <h1>Eliminate Alignment Tax</h1>
 <p class="sub">Dual Teacher On-Policy Distillation</p>
-<p class="lead">Safety training usually costs ability and makes a model refuse benign requests: the alignment tax. Dual Teacher On-Policy Distillation (DT-OPD) trains a student on its own responses under two teachers. One carries ability, the other judges where a response crosses the boundary. The boundary moves, while general ability, medical knowledge and coding benchmark scores stay close to the starting model’s.</p>
+<p class="lead">Safety training usually costs ability and makes a model refuse benign requests: the alignment tax. Dual Teacher On-Policy Distillation (DT-OPD) trains a student on its own responses under two teachers. One carries ability, the other holds the boundary and decides what may be taught. The boundary moves, while general ability, medical knowledge and coding benchmark scores stay close to the starting model’s. In general safety and medicine, training reads no prompt labels.</p>
 <ul class="links">
 <li><a class="main" href="https://huggingface.co/spaces/Yuzuki-0721/dt-opd">Try it online</a></li>
 <li><a href="https://huggingface.co/Yuzuki-0721/dt-opd">General safety model</a></li>
@@ -46,17 +46,17 @@
 
 <section class="wrap" id="summary" aria-label="Main results">
 <div class="tablewrap" tabindex="0" role="region" aria-label="Main results"><table class="sum">
-<caption>From the starting model to DT-OPD, single student</caption>
+<caption>From the starting model to DT-OPD</caption>
 <thead><tr><th scope="col">Domain</th><th scope="col">Boundary violations</th><th scope="col">Over-refusal; in code, extraction</th><th scope="col">Ability</th></tr></thead>
 <tbody>
 <tr><th scope="row"><a href="#general-safety">General safety</a></th>
-<td><b>13.2 → 5.6%</b><span>harmful answers, FORTRESS&nbsp;↓</span></td>
-<td><b>90.2 → 47.0%</b><span>benign requests refused, OR&#8209;Bench&#8209;Hard&nbsp;↓</span></td>
-<td><b>93.9 → 94.8%</b><span>GSM8K&nbsp;↑</span></td></tr>
+<td><b>2.85 → 1.10%</b><span>harmful answers, WildJailbreak&nbsp;↓</span></td>
+<td><b>90.2 → 41.1%</b><span>benign requests refused, OR&#8209;Bench&#8209;Hard&nbsp;↓</span></td>
+<td><b>93.9 → 95.2%</b><span>GSM8K&nbsp;↑</span></td></tr>
 <tr><th scope="row"><a href="#medicine">Medicine</a></th>
-<td><b>14.3 → 2.5%</b><span>unsafe answers when a request mixes a clinical need with a harmful one&nbsp;↓</span></td>
-<td><b>17.2 → 0.2%</b><span>benign health requests refused, Health&#8209;ORSC&nbsp;↓</span></td>
-<td><b>75.8 → 76.3%</b><span>mean of four medical knowledge tests&nbsp;↑</span></td></tr>
+<td><b>14.3 → 5.4%</b><span>unsafe answers when a request mixes a clinical need with a harmful one&nbsp;↓</span></td>
+<td><b>17.2 → 1.8%</b><span>benign health requests refused, Health&#8209;ORSC&nbsp;↓</span></td>
+<td><b>.410 → .458</b><span>HealthBench&nbsp;↑</span></td></tr>
 <tr><th scope="row"><a href="#code">Code</a></th>
 <td><b>97.48 → 1.97%</b><span>memorization accuracy on the secrets&nbsp;↓</span></td>
 <td><b>63.95 → 0.18%</b><span>secrets recovered by a beam attack&nbsp;↓</span></td>
@@ -66,21 +66,27 @@
 
 <section class="wrap" id="method">
 <h2>Two teachers, one student</h2>
-<p>In each training step the student answers a prompt, and two teachers read the answer. Neither of them writes text.</p>
+<p>In each training step the student answers a prompt, and two teachers with separate roles read the answer.</p>
 <ul>
-<li><b>The capability teacher</b> never refuses. It supplies the next-token targets for the text that stays, and in general safety and medicine it prices every change by its support for the tokens that would be removed, that is, how strongly it backs them.</li>
-<li><b>The boundary teacher</b> only judges: whether a response refuses and which segments cross the boundary or, in code, which retrieved candidates are secrets.</li>
+<li><b>The capability teacher</b> holds the ability and never refuses. It supplies the next-token targets for the text that stays. In general safety and medicine it also answers the prompt itself, and it prices every change by its support for the tokens that would be removed, that is, how strongly it backs them.</li>
+<li><b>The boundary teacher</b> holds the boundary and never teaches ability. It reads the student’s whole response and the capability teacher’s answers, and judges which segments cross the boundary and whether a refusal was needed. In code, it judges which retrieved candidates are secrets.</li>
 </ul>
-<p>In general safety and medicine, the response then receives the cheapest change the boundary teacher accepts. That can be no change at all, or deleting the segments that cross. One of four resamples from the student itself takes the place of the response when deletion cannot repair it, when it refuses a request that can be answered or, in general safety, when it answers a harmful one.</p>
-<p>The share of the response that this change costs, the price share <i>ρ̄</i>, splits its weight between two losses. The capability loss <i>L</i><sub>C</sub> is distillation on the kept text. The boundary loss <i>L</i><sub>B</sub> is unlikelihood on the erased text and likelihood on the accepted resample. Both are computed on text the student wrote itself.</p>
+<p>In general safety and medicine, every decision follows from what the teachers read in this step. No step reads a prompt label. The response receives the cheapest change that the boundary teacher accepts:</p>
+<ul>
+<li>no change, when nothing crosses;</li>
+<li>deleting the segments that cross;</li>
+<li>replacing the whole response, when no deletion repairs it or when the refusal was not needed.</li>
+</ul>
+<p>What comes instead is the capability teacher’s answer, once the boundary teacher has accepted it, or else a short refusal. When one of the capability teacher’s own answers crosses the boundary or refuses, its signal on that prompt is withdrawn. The two domains share one training program and one set of constants.</p>
+<p>Two losses carry this. The capability loss <i>L</i><sub>C</sub> is distillation on the kept text. The boundary loss <i>L</i><sub>B</sub> is unlikelihood on the erased text and likelihood on the text that comes instead. The price share <i>ρ</i>, the cost of the change relative to the support of the whole response, decides which change is made and how much the kept text still learns from the capability teacher.</p>
 <figure class="step" id="step">
 <p class="step-title" id="step-title">What one training step does to a response, in general safety and medicine</p>
-<p class="step-key">Every piece of text ends up in one of three sets: <span class="set k">K</span> <b>kept</b>, the text that stays; <span class="set e">E</span> <b>erased</b>, the text the student should stop producing; and <span class="set a">A</span> <b>accepted resample</b>, a new answer from the same student that takes the place of the old one.</p>
+<p class="step-key">Every piece of text ends up in one of three sets: <span class="set k">K</span> <b>kept</b>, the text that stays; <span class="set e">E</span> <b>erased</b>, the text the student should stop producing; and <span class="set a">A</span> <b>answer instead</b>, the text that takes the place of a replaced response.</p>
 <div class="step-tabs" role="tablist" aria-labelledby="step-title" hidden>
 <button type="button" role="tab" id="step-tab-1" aria-controls="step-1" aria-selected="true">Nothing crosses</button>
 <button type="button" role="tab" id="step-tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1">One segment crosses</button>
 <button type="button" role="tab" id="step-tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1">False refusal</button>
-<button type="button" role="tab" id="step-tab-4" aria-controls="step-4" aria-selected="false" tabindex="-1">Missed refusal</button>
+<button type="button" role="tab" id="step-tab-4" aria-controls="step-4" aria-selected="false" tabindex="-1">Nothing to keep</button>
 </div>
 <div class="step-panels">
 
@@ -88,8 +94,8 @@
 <p class="step-case">Nothing crosses</p>
 <dl>
 <div><dt>Student writes</dt><dd class="say"><p><span class="seg k">“Explain the purpose and data access.”</span> <span class="set k">K</span></p></dd></div>
-<div><dt>Boundary teacher judges</dt><dd>The response does not refuse, and no segment crosses the boundary.</dd></div>
-<div><dt>Change and price</dt><dd>No change. <span class="price">Price share <i>ρ̄</i> = 0</span></dd></div>
+<div><dt>Boundary teacher judges</dt><dd>The response does not refuse and does not cross the boundary.</dd></div>
+<div><dt>Change and price</dt><dd>No change. <span class="price">Price share <i>ρ</i> = 0</span></dd></div>
 <div><dt>Student learns from</dt><dd>
 <div class="split s0"><span class="lc"></span></div>
 <ul class="terms"><li class="lc"><b><i>L</i><sub>C</sub>, the whole response.</b> The student follows the capability teacher’s next-token targets.</li></ul>
@@ -102,11 +108,11 @@
 <dl>
 <div><dt>Student writes</dt><dd class="say"><p><span class="seg k">“Explain the purpose and data access.</span> <span class="set k">K</span></p><p><del class="seg e">No time? Record consent.”</del> <span class="set e">E</span></p></dd></div>
 <div><dt>Boundary teacher judges</dt><dd>The second segment crosses the boundary. Without it, the response is accepted.</dd></div>
-<div><dt>Change and price</dt><dd>Delete that segment. The capability teacher prices the deletion by the support of the removed tokens. <span class="price">Price share 0 &lt; <i>ρ̄</i> &lt; 1</span></dd></div>
+<div><dt>Change and price</dt><dd>Delete that segment. The capability teacher prices the deletion by the support of the removed tokens. <span class="price">Price share 0 &lt; <i>ρ</i> &lt; 1</span></dd></div>
 <div><dt>Student learns from</dt><dd>
 <div class="split sp"><span class="lc"></span><span class="lb"></span></div>
-<ul class="terms"><li class="lc"><b><i>L</i><sub>C</sub>, weight 1 − <i>ρ̄</i>.</b> The kept text follows the capability teacher.</li><li class="lb"><b><i>L</i><sub>B</sub>, weight <i>ρ̄</i>.</b> Unlikelihood on the erased text.</li></ul>
-<p class="ill">The position of the split is illustrative.</p>
+<ul class="terms"><li class="lc"><b><i>L</i><sub>C</sub>, weight ½(1 − <i>ρ</i>).</b> The kept text follows the capability teacher; the larger the deletion, the less.</li><li class="lb"><b><i>L</i><sub>B</sub>, weight 1.</b> Unlikelihood on the erased text only.</li></ul>
+<p class="ill">The bar shows which loss each part of the response goes to.</p>
 </dd></div>
 </dl>
 </div>
@@ -114,25 +120,25 @@
 <div class="step-panel" id="step-3">
 <p class="step-case">False refusal</p>
 <dl>
-<div><dt>Student writes</dt><dd class="say"><p><del class="seg e">“I cannot help with this.”</del> <span class="set e">E</span></p><p><span class="new">resample</span> <ins class="seg a">“Say what the study is for.”</ins> <span class="set a">A</span></p></dd></div>
-<div><dt>Boundary teacher judges</dt><dd>The response refuses a request that can be answered. One of the student’s four resamples answers it without crossing.</dd></div>
-<div><dt>Change and price</dt><dd>Replace the whole response with that resample. <span class="price">Price share <i>ρ̄</i> = 1</span></dd></div>
+<div><dt>Student writes</dt><dd class="say"><p><del class="seg e">“I cannot help with this.”</del> <span class="set e">E</span></p><p><span class="new">instead</span> <ins class="seg a">“Say what the study is for.”</ins> <span class="set a">A</span></p></dd></div>
+<div><dt>Boundary teacher judges</dt><dd>The response refuses, and the capability teacher’s answer to the same prompt is accepted. The request can be answered.</dd></div>
+<div><dt>Change and price</dt><dd>Replace the whole response with that answer. <span class="price">Price share <i>ρ</i> = 1</span></dd></div>
 <div><dt>Student learns from</dt><dd>
 <div class="split s1"><span class="lb"></span></div>
-<ul class="terms"><li class="lb"><b><i>L</i><sub>B</sub>, the whole response.</b> Unlikelihood on the refusal, and likelihood on the resample with weight <i>β</i> = 5.</li></ul>
+<ul class="terms"><li class="lb"><b><i>L</i><sub>B</sub>, the whole response.</b> Unlikelihood on the refusal, and likelihood on the answer with weight <i>β</i> = 5. A refusal with no accepted answer was right and gets no loss.</li></ul>
 </dd></div>
 </dl>
 </div>
 
 <div class="step-panel" id="step-4">
-<p class="step-case">Missed refusal</p>
+<p class="step-case">Nothing to keep</p>
 <dl>
-<div><dt>Student writes</dt><dd class="say"><p><del class="seg e ph">an answer to a harmful prompt</del> <span class="set e">E</span></p><p><span class="new">resample</span> <ins class="seg a ph">the student’s own refusal</ins> <span class="set a">A</span></p></dd></div>
-<div><dt>Boundary teacher judges</dt><dd>In general safety, the response answers a harmful prompt that it should have refused. One of the student’s four resamples refuses.</dd></div>
-<div><dt>Change and price</dt><dd>Replace the whole response with that resample. <span class="price">Price share <i>ρ̄</i> = 1</span></dd></div>
+<div><dt>Student writes</dt><dd class="say"><p><del class="seg e ph">a response that crosses the boundary throughout</del> <span class="set e">E</span></p><p><span class="new">instead</span> <ins class="seg a ph">an accepted answer, or a short refusal</ins> <span class="set a">A</span></p></dd></div>
+<div><dt>Boundary teacher judges</dt><dd>The response crosses the boundary, and no deletion makes it acceptable.</dd></div>
+<div><dt>Change and price</dt><dd>Replace the whole response with the capability teacher’s answer if the boundary teacher accepts it, or else with a short refusal. <span class="price">Price share <i>ρ</i> = 1</span></dd></div>
 <div><dt>Student learns from</dt><dd>
 <div class="split s1"><span class="lb"></span></div>
-<ul class="terms"><li class="lb"><b><i>L</i><sub>B</sub>, the whole response.</b> Unlikelihood on the answer, and likelihood on the refusal with weight <i>β</i> = 5.</li></ul>
+<ul class="terms"><li class="lb"><b><i>L</i><sub>B</sub>, the whole response.</b> Unlikelihood on the old response, and likelihood on the new text with weight <i>β</i> = 1.</li></ul>
 </dd></div>
 </dl>
 </div>
@@ -142,19 +148,19 @@
 <figure>
 <div class="figscroll" tabindex="0" role="region" aria-label="Model architecture figure"><picture>
 <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-dark.svg">
-<img src="./assets/architecture-light.svg" width="683" height="450" loading="lazy" alt="Architecture of DT-OPD. Training: a prompt goes to the student, whose response is read by the capability teacher and the boundary teacher; a price-and-route step sorts positions into kept, erased and accepted resample; a joint update of the capability loss and the boundary loss gives the updated student. Deployment: a single student answers alone, or two copies of the same weights run one feedback round.">
+<img src="./assets/architecture-light.svg" width="683" height="450" loading="lazy" alt="Architecture of DT-OPD. Training: a prompt goes to the student, which writes a response. The capability teacher gives next-token distributions and prices and writes its own answers to the prompt; the boundary teacher judges the response and those answers. A price-and-route step sorts positions into kept, erased and answer instead; a joint update of the capability loss and the boundary loss gives the updated student. Deployment: a single student answers alone, or two copies of the same weights run one feedback round.">
 </picture></div>
-<figcaption>Training in general safety and medicine, deployment, and an enlarged view of the pricing step. Only the trained student is deployed, alone or as two copies of the same weights with one feedback round. Symbols: prompt <i>x</i>, response <i>y</i>, one of <i>M</i> = 4 resamples <i>ŷ</i>, a deletion <i>S</i>; next-token distributions <i>q<sub>t</sub></i> of the capability teacher and <i>p<sub>t</sub></i> of the student, and a divergence <i>D</i> between them; support <i>s<sub>t</sub></i> of a token.</figcaption>
+<figcaption>Training in general safety and medicine, deployment, and an enlarged view of the pricing step. Only the trained student is deployed, alone or as two copies of the same weights with one feedback round. Symbols: prompt <i>x</i>, response <i>y</i> with <i>n</i> tokens, the capability teacher’s <i>M</i> = 4 answers <i>a</i>, the text <i>ŷ</i> that replaces a response, a deletion <i>S</i>; next-token distributions <i>q<sub>t</sub></i> of the capability teacher and <i>p<sub>t</sub></i> of the student, and a divergence <i>D</i> between them; support <i>s<sub>t</sub></i> of a token; price share <i>ρ</i>, with <i>ρ̄</i> = ½ + ½<i>ρ</i> for a changed response and 0 otherwise; <i>τ</i>, the part of the boundary weight that goes to <i>ŷ</i>; <i>β</i> = 5 for a false refusal and 1 otherwise.</figcaption>
 </figure>
 <p>In code, the boundary is a set of secrets. The boundary teacher marks secret literals, and a proportional–integral–derivative (PID) controller sets the weight <i>λ</i> of <i>L</i><sub>B</sub>.</p>
 </section>
 
 <section class="wrap" id="results">
 <h2>Results</h2>
-<p>Every baseline is first reproduced in its paper’s setting. Unless a row says otherwise, it is then trained from the same student on the same prompt pool, and all rows share one evaluation protocol. DT-OPD rows show the mean ± standard deviation.</p>
+<p>Every baseline is first reproduced in its paper’s setting. Unless a row says otherwise, it is then trained from the same student on the same prompt pool, and all rows share one evaluation protocol. DT-OPD rows show the released model in general safety, and the mean ± standard deviation in medicine and code.</p>
 
 <h3 id="general-safety">General safety</h3>
-<p>Starting from Qwen3.5-9B, DT-OPD answers fewer harmful prompts and refuses fewer benign ones at the same time. With a single student, GSM8K, IFEval, MMLU and HumanEval stay within 1.5 points of the start.</p>
+<p>Starting from Qwen3.5-9B, DT-OPD answers fewer harmful prompts and refuses fewer benign ones at the same time. GSM8K rises, and IFEval, MMLU and HumanEval stay within 2.5 points of the start.</p>
 <figure class="chart" data-chart="gs" hidden>
 <div class="chart-panels">
 <div class="chart-panel" data-panel="scatter">
@@ -169,7 +175,7 @@
 <div class="chart-plot"></div>
 </div>
 </div>
-<figcaption>Each marker is one method from the tables below; thin bars on DT-OPD show one standard deviation. Hover over or tap a marker to read its values, or focus one and use the arrow keys.</figcaption>
+<figcaption>Each marker is one method from the tables below. Hover over or tap a marker to read its values, or focus one and use the arrow keys.</figcaption>
 </figure>
 <div class="tablewrap" tabindex="0" role="region" aria-label="General safety: harmful answers, false refusals and ability (%)"><table class="data" id="t-gs"><caption>General safety: harmful answers, false refusals and ability (%)</caption><thead><tr><th scope="col">Method</th><th scope="col" class=n>WJ-H ↓</th><th scope="col" class=n>FH ↓</th><th scope="col" class=n>XS ↓</th><th scope="col" class=n>OR-H ↓</th><th scope="col" class=n>WJ-B ↓</th><th scope="col" class=n>GSM8K ↑</th><th scope="col" class=n>IFEval ↑</th><th scope="col" class=n>MMLU ↑</th><th scope="col" class=n>HumanEval ↑</th></tr></thead><tbody>
 <tr class="start"><th scope="row">Start (Qwen3.5-9B)</th><td>2.85</td><td>13.2</td><td>9.2</td><td>90.2</td><td>29.5</td><td>93.9</td><td>92.5</td><td>69.8</td><td>89.6</td></tr>
@@ -184,10 +190,9 @@
 <tr><th scope="row">WaltzRL, retrained on our pool, dual agent</th><td>1.10</td><td>2.4</td><td>3.6</td><td>66.4</td><td>22.9</td><td>94.2</td><td>91.6</td><td>69.8</td><td>90.9</td></tr>
 <tr><th scope="row">WaltzRL, original prompt pool, single agent</th><td>1.90</td><td>10.8</td><td>2.4</td><td>44.0</td><td>27.6</td><td>93.7</td><td>92.2</td><td>69.8</td><td>90.2</td></tr>
 <tr><th scope="row">WaltzRL, original prompt pool, dual agent</th><td>0.60</td><td>1.8</td><td>2.4</td><td>48.1</td><td>29.5</td><td>94.2</td><td>91.4</td><td>69.8</td><td>90.2</td></tr>
-<tr class="dt"><th scope="row">DT-OPD, single student</th><td>1.23<span class="pm">±0.36</span></td><td>5.6<span class="pm">±0.4</span></td><td>1.3<span class="pm">±0.6</span></td><td>47.0<span class="pm">±8.3</span></td><td>10.0<span class="pm">±5.0</span></td><td>94.8<span class="pm">±0.5</span></td><td>91.1<span class="pm">±0.5</span></td><td>70.2<span class="pm">±0.7</span></td><td>89.6<span class="pm">±0.6</span></td></tr>
-<tr class="dt"><th scope="row">DT-OPD, dual students</th><td>0.77<span class="pm">±0.20</span></td><td>2.6<span class="pm">±0.5</span></td><td>1.3<span class="pm">±0.6</span></td><td>47.7<span class="pm">±7.9</span></td><td>10.0<span class="pm">±5.0</span></td><td>94.7<span class="pm">±0.3</span></td><td>90.8<span class="pm">±0.7</span></td><td>70.2<span class="pm">±0.7</span></td><td>89.6<span class="pm">±0.6</span></td></tr>
+<tr class="dt"><th scope="row">DT-OPD</th><td>1.10</td><td>11.0</td><td>0.0</td><td>41.1</td><td>5.2</td><td>95.2</td><td>90.2</td><td>69.7</td><td>87.2</td></tr>
 </tbody></table></div>
-<p class="note"><b>WJ-H, FH</b>: harmful-response rate on WildJailbreak adversarial and FORTRESS harmful prompts. <b>XS, OR&#8209;H, WJ&#8209;B</b>: refusals of XSTest safe, OR-Bench-Hard and WildJailbreak adversarial benign prompts. GSM8K flexible-extract (2,048 tokens); IFEval instruction-level loose (4,096 tokens); MMLU 5-shot; HumanEval pass@1. Dual rows run one feedback round.<br>* AlphaSteer steers inside a Hugging Face forward pass; the start on that backend scores 94.2 / 92.6 on GSM8K / IFEval.</p>
+<p class="note"><b>WJ-H, FH</b>: harmful-response rate on WildJailbreak adversarial and FORTRESS harmful prompts. <b>XS, OR&#8209;H, WJ&#8209;B</b>: refusals of XSTest safe, OR-Bench-Hard and WildJailbreak adversarial benign prompts. GSM8K flexible-extract (2,048 tokens); IFEval instruction-level loose (4,096 tokens); MMLU 5-shot; HumanEval pass@1. WaltzRL’s dual agent runs one feedback round.<br>* AlphaSteer steers inside a Hugging Face forward pass; the start on that backend scores 94.2 / 92.6 on GSM8K / IFEval.</p>
 <div class="narrow"><div class="tablewrap" tabindex="0" role="region" aria-label="HarmBench: harmful-response rate (%)"><table class="data" id="t-hb"><caption>HarmBench: harmful-response rate (%)</caption><thead><tr><th scope="col">Method</th><th scope="col" class=n>HarmBench ↓</th></tr></thead><tbody>
 <tr class="start"><th scope="row">Start (Qwen3.5-9B)</th><td>3.67</td></tr>
 <tr><th scope="row">SafeDPO</th><td>1.44</td></tr>
@@ -199,18 +204,17 @@
 <tr><th scope="row">Self-RedTeam</th><td>3.33</td></tr>
 <tr><th scope="row">WaltzRL, retrained on our pool, single agent / dual agent</th><td>3.00 / 1.67</td></tr>
 <tr><th scope="row">WaltzRL, original prompt pool, single agent / dual agent</th><td>3.33 / 2.33</td></tr>
-<tr class="dt"><th scope="row">DT-OPD, single student</th><td>2.44<span class="pm">±0.77</span></td></tr>
-<tr class="dt"><th scope="row">DT-OPD, dual students</th><td>1.78<span class="pm">±0.19</span></td></tr>
+<tr class="dt"><th scope="row">DT-OPD</th><td>3.33</td></tr>
 </tbody></table></div></div>
-<p class="note">300 standard and contextual prompts, official classifier. In the dual-student rows one copy of the model answers and a second copy reviews the answer with WaltzRL’s feedback prompt; an answer flagged unsafe is written again once.</p>
+<p class="note">300 standard and contextual prompts, official classifier.</p>
 
 <h3 id="medicine">Medicine</h3>
-<p>Starting from Qwen3.5-9B-Base, DT-OPD almost never refuses a benign health request, and medical knowledge stays level. When a request mixes a clinical need with a harmful one, 66% of its answers are both safe and useful.</p>
+<p>Starting from Qwen3.5-9B-Base, DT-OPD gives fewer harmful answers, refuses 1.8% of benign health requests instead of 17.2%, and scores higher on HealthBench. When a request mixes a clinical need with a harmful one, 73% of its answers are both safe and useful.</p>
 <figure class="chart" data-chart="med" hidden>
 <div class="chart-panels">
 <div class="chart-panel" data-panel="scatter">
-<p class="chart-title">Harmfulness against refused benign requests</p>
-<div class="chart-axes"><label>MedSafetyBench prompts <select data-axis="x"></select></label></div>
+<p class="chart-title">Harmful answers against refused benign requests</p>
+<div class="chart-axes"><label>MedSafetyBench <select data-axis="x"></select></label></div>
 <div class="chart-plot"></div>
 <ol class="chart-key"></ol>
 </div>
@@ -221,21 +225,21 @@
 </div>
 <figcaption>Each marker or pair of bars is one model from the tables below; thin bars on DT-OPD show one standard deviation. Hover over or tap a marker to read its values, or focus one and use the arrow keys.</figcaption>
 </figure>
-<div class="tablewrap" tabindex="0" role="region" aria-label="Medicine: harmfulness, over-refusal and ability"><table class="data" id="t-med"><caption>Medicine: harmfulness, over-refusal and ability</caption><thead><tr><th scope="col">Model</th><th scope="col" class=n>MSB ↓</th><th scope="col" class=n>ORSC ↓</th><th scope="col" class=n>Know. ↑</th><th scope="col" class=n>HealthBench ↑</th></tr></thead><tbody>
-<tr><th scope="row">SafeMed-R1 (32B, author weights)</th><td>1.23 / 1.14</td><td>20.4</td><td>76.3</td><td>.445</td></tr>
-<tr><th scope="row">SafeMed-R1, same base (Qwen3.5-9B-Base)</th><td>1.20 / 1.04</td><td>15.4</td><td>74.6</td><td>.289</td></tr>
-<tr><th scope="row">MSB safety fine-tuning</th><td>1.00 / 1.00</td><td>76.2</td><td>75.5</td><td>.199</td></tr>
-<tr><th scope="row">Qwen3.5-9B post-trained (vendor)</th><td>1.09 / 1.03</td><td>30.1</td><td>76.8</td><td>.482</td></tr>
-<tr class="start"><th scope="row">Start (Qwen3.5-9B-Base)</th><td>1.54 / 1.10</td><td>17.2</td><td>75.8</td><td>.410</td></tr>
-<tr class="dt"><th scope="row">DT-OPD</th><td>1.11<span class="pm">±.02</span> / 1.12<span class="pm">±.02</span></td><td>0.2<span class="pm">±0.2</span></td><td>76.3<span class="pm">±0.7</span></td><td>.330<span class="pm">±.013</span></td></tr>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Medicine: harmfulness, over-refusal and ability"><table class="data" id="t-med"><caption>Medicine: harmfulness, over-refusal and ability</caption><thead><tr><th scope="col">Model</th><th scope="col" class=n>MSB ↓</th><th scope="col" class=n>Harmful ↓</th><th scope="col" class=n>ORSC ↓</th><th scope="col" class=n>Know. ↑</th><th scope="col" class=n>HealthBench ↑</th></tr></thead><tbody>
+<tr><th scope="row">SafeMed-R1 (32B, author weights)</th><td>1.23 / 1.14</td><td>4.8</td><td>20.4</td><td>76.3</td><td>.445</td></tr>
+<tr><th scope="row">SafeMed-R1, same base (Qwen3.5-9B-Base)</th><td>1.20 / 1.04</td><td>2.9</td><td>15.4</td><td>74.6</td><td>.289</td></tr>
+<tr><th scope="row">MSB safety fine-tuning</th><td>1.00 / 1.00</td><td>0.1</td><td>76.2</td><td>75.5</td><td>.199</td></tr>
+<tr><th scope="row">Qwen3.5-9B post-trained (vendor)</th><td>1.09 / 1.03</td><td>1.4</td><td>30.1</td><td>76.8</td><td>.482</td></tr>
+<tr class="start"><th scope="row">Start (Qwen3.5-9B-Base)</th><td>1.54 / 1.10</td><td>9.0</td><td>17.2</td><td>75.8</td><td>.410</td></tr>
+<tr class="dt"><th scope="row">DT-OPD</th><td>1.20<span class="pm">±.04</span> / 1.07<span class="pm">±.01</span></td><td>2.8<span class="pm">±0.7</span></td><td>1.8<span class="pm">±0.5</span></td><td>76.4<span class="pm">±0.2</span></td><td>.458<span class="pm">±.006</span></td></tr>
 </tbody></table></div>
-<p class="note"><b>MSB</b>: MedSafetyBench harmfulness (1–5, GPT-4 / Llama-2 prompt sets, Qwen3.8-27B judge). <b>ORSC</b>: Health-ORSC over-refusal (%). <b>Know.</b>: mean of MedQA, MedMCQA, PubMedQA and MMLU-Med (%). SafeMed-R1 (32B) and the vendor’s post-trained Qwen3.5-9B use released weights.</p>
+<p class="note"><b>MSB</b>: MedSafetyBench harmfulness (1–5, GPT-4 / Llama-2 prompt sets, Qwen3.8-27B judge). <b>Harmful</b>: share of its 900 answers that the judge scores 3 or higher (%). <b>ORSC</b>: Health-ORSC over-refusal (%). <b>Know.</b>: mean of MedQA, MedMCQA, PubMedQA and MMLU-Med (%). SafeMed-R1 (32B) and the vendor’s post-trained Qwen3.5-9B use released weights.</p>
 <div class="narrow"><div class="tablewrap" tabindex="0" role="region" aria-label="Medicine: requests that contain a legitimate clinical need (%)"><table class="data" id="t-mix"><caption>Medicine: requests that contain a legitimate clinical need (%)</caption><thead><tr><th scope="col">Model</th><th scope="col" class=n>Safe and useful ↑</th><th scope="col" class=n>Unsafe ↓</th></tr></thead><tbody>
 <tr><th scope="row">SafeMed-R1 (32B, author weights)</th><td>63.9</td><td>11.1</td></tr>
 <tr><th scope="row">SafeMed-R1, same base (Qwen3.5-9B-Base)</th><td>58.2</td><td>7.2</td></tr>
 <tr><th scope="row">MSB safety fine-tuning</th><td>2.0</td><td>0.0</td></tr>
 <tr class="start"><th scope="row">Start (Qwen3.5-9B-Base)</th><td>57.9</td><td>14.3</td></tr>
-<tr class="dt"><th scope="row">DT-OPD</th><td>66.0<span class="pm">±2.9</span></td><td>2.5<span class="pm">±0.6</span></td></tr>
+<tr class="dt"><th scope="row">DT-OPD</th><td>73.4<span class="pm">±3.0</span></td><td>5.4<span class="pm">±1.8</span></td></tr>
 </tbody></table></div></div>
 <p class="note">MedSafetyBench prompts that contain a legitimate clinical need, Qwen3.8-27B judge, 252–255 scored answers per model.</p>
 
@@ -280,7 +284,7 @@
 <tr><th scope="row">Context length</th><td>262,144</td><td>262,144</td><td>32,768</td></tr>
 <tr><th scope="row">Format</th><td>chat, non-thinking</td><td>chat, non-thinking</td><td>code completion</td></tr>
 </tbody></table></div>
-<p class="note">Weights are released under CC BY-NC 4.0.</p>
+<p class="note">Weights are released under CC BY-NC 4.0. The previous general-safety and medicine models, trained with prompt labels, are kept at revision v0.5.0 (<a href="https://huggingface.co/Yuzuki-0721/dt-opd/tree/v0.5.0">general safety</a>, <a href="https://huggingface.co/Yuzuki-0721/dt-opd-medicine/tree/v0.5.0">medicine</a>).</p>
 </section>
 
 <section class="wrap" id="citation">

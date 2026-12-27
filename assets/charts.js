@@ -13,7 +13,7 @@ var CFG = {
     y: [{ col: 'WJ-B', name: 'Benign requests refused, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'XS', name: 'Benign requests refused, XSTest', opt: 'XSTest', min: 0 }, { col: 'OR-H', name: 'Benign requests refused, OR-Bench-Hard', opt: 'OR-Bench-Hard', min: 0 }],
     strip: ['GSM8K', 'IFEval', 'MMLU', 'HumanEval'], rowH: 84 },
   med: { main: 't-med', extra: 't-mix', height: 400, better: 'lower left', arrow: '\u2199',
-    x: [{ col: 'MSB', part: 0, name: 'Harmfulness, MedSafetyBench GPT-4 set', opt: 'GPT-4 set', unit: '1\u20135', min: 1 }, { col: 'MSB', part: 1, name: 'Harmfulness, MedSafetyBench Llama-2 set', opt: 'Llama-2 set', unit: '1\u20135', min: 1 }],
+    x: [{ col: 'Harmful', name: 'Harmful answers, MedSafetyBench', opt: 'Harmful answers', min: 0 }, { col: 'MSB', part: 0, name: 'Harmfulness, MedSafetyBench GPT-4 set', opt: 'Harmfulness, GPT-4 set', unit: '1\u20135', min: 1 }, { col: 'MSB', part: 1, name: 'Harmfulness, MedSafetyBench Llama-2 set', opt: 'Harmfulness, Llama-2 set', unit: '1\u20135', min: 1 }],
     y: [{ col: 'ORSC', name: 'Benign health requests refused, Health-ORSC', min: 0 }],
     bars: { left: { col: 'Unsafe', name: 'Unsafe' }, right: { col: 'Safe and useful', name: 'Safe and useful' } } },
   code: { main: 't-code', height: 380, better: 'upper left', arrow: '\u2196',
