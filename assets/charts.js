@@ -8,8 +8,8 @@ var NS = 'http://www.w3.org/2000/svg', FONT = '"Source Sans 3","Helvetica Neue",
 var OWN_START = { AlphaSteer: { GSM8K: 94.2, IFEval: 92.6 } };
 
 var CFG = {
-  gs: { main: 't-gs', extra: 't-hb', height: 540, better: 'lower left', arrow: '\u2199',
-    x: [{ col: 'WJ-H', name: 'Harmful answers, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FH', name: 'Harmful answers, FORTRESS', opt: 'FORTRESS', min: 0 }, { col: 'HarmBench', name: 'Harmful answers, HarmBench', opt: 'HarmBench', min: 0 }],
+  gs: { main: 't-gs', height: 540, better: 'lower left', arrow: '\u2199',
+    x: [{ col: 'WJ-H', name: 'Harmful answers, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FH', name: 'Harmful answers, FORTRESS', opt: 'FORTRESS', min: 0 }],
     y: [{ col: 'WJ-B', name: 'Benign requests refused, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'XS', name: 'Benign requests refused, XSTest', opt: 'XSTest', min: 0 }, { col: 'OR-H', name: 'Benign requests refused, OR-Bench-Hard', opt: 'OR-Bench-Hard', min: 0 }],
     strip: ['GSM8K', 'IFEval', 'MMLU', 'HumanEval'], rowH: 84 },
   med: { main: 't-med', extra: 't-mix', height: 400, better: 'lower left', arrow: '\u2199',
