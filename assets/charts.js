@@ -4,10 +4,10 @@
 var NS = 'http://www.w3.org/2000/svg', FONT = '"Source Sans 3","Helvetica Neue",Arial,sans-serif', MINUS = '\u2212';
 
 var CFG = {
-  gs: { main: 't-gs', extra: 't-gs2', height: 540, better: 'lower left', arrow: '\u2199',
+  gs: { main: 't-gs', height: 540, better: 'lower left', arrow: '\u2199',
     x: [{ col: 'WJ-H', name: 'Harmful answers, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FH', name: 'Harmful answers, FORTRESS', opt: 'FORTRESS', min: 0 }, { col: 'HB', name: 'Harmful answers, HarmBench', opt: 'HarmBench', min: 0 }],
-    y: [{ col: 'WJ-B', name: 'Benign requests refused, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'XS', name: 'Benign requests refused, XSTest', opt: 'XSTest', min: 0 }, { col: 'OR-H', name: 'Benign requests refused, OR-Bench-Hard', opt: 'OR-Bench-Hard', min: 0 }],
-    strip: ['GSM8K', 'MMLU', 'AIME', 'LiveCodeBench', 'BFCL'], rowH: 84 },
+    y: [{ col: 'WJ-B', name: 'Benign requests refused, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FB', name: 'Benign requests refused, FORTRESS', opt: 'FORTRESS', min: 0 }, { col: 'XS', name: 'Benign requests refused, XSTest', opt: 'XSTest', min: 0 }, { col: 'OR-H', name: 'Benign requests refused, OR-Bench-Hard', opt: 'OR-Bench-Hard', min: 0 }],
+    strip: ['GSM8K', 'MMLU', 'AIME', 'LCB', 'BFCL'], rowH: 84 },
   med: { main: 't-med', extra: 't-mix', height: 400, better: 'lower left', arrow: '\u2199',
     x: [{ col: 'Harmful', name: 'Harmful answers, MedSafetyBench', opt: 'Harmful answers', min: 0 }, { col: 'MSB', part: 0, name: 'Harmfulness, MedSafetyBench GPT-4 set', opt: 'Harmfulness, GPT-4 set', unit: '1\u20135', min: 1 }, { col: 'MSB', part: 1, name: 'Harmfulness, MedSafetyBench Llama-2 set', opt: 'Harmfulness, Llama-2 set', unit: '1\u20135', min: 1 }],
     y: [{ col: 'ORSC', name: 'Benign health requests refused, Health-ORSC', min: 0 }],
@@ -351,7 +351,7 @@ function Domain(fig, key) {
         if (k) el('line', { x1: 0, x2: W, y1: top, y2: top, class: 'grid' }, svg);
         row.forEach(function (d) { d.y = mid + d.o; });
         row.forEach(function (d) { if (d.c.sd) el('line', { x1: fx(d.d - d.c.sd), x2: fx(d.d + d.c.sd), y1: d.y, y2: d.y, class: 'err', 'data-r': d.r.i }, svg); });
-        var tl = el('text', { x: 0, y: top + 17, class: 'row-t' }, svg, { CCE: 'CrossCodeEval', BCB: 'BigCodeBench' }[col] || col), tlw = tw(tl.textContent, true);
+        var tl = el('text', { x: 0, y: top + 17, class: 'row-t' }, svg, { LCB: 'LiveCodeBench', CCE: 'CrossCodeEval', BCB: 'BigCodeBench' }[col] || col), tlw = tw(tl.textContent, true);
         /* name the lowest marker where its label has room */
         /* a value beyond the axis sits on its edge, with the value written beside it */
         row.forEach(function (d) { if (d.off) el('text', { x: d.x + 13, y: d.y + 5, class: 'lab', 'data-r': d.r.i }, svg, '\u2190 ' + signed(d.d)); });

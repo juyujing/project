@@ -54,6 +54,7 @@ thead th{border-top:1px solid var(--line);border-bottom:1px solid var(--line);fo
 th,td{padding:.42rem .7rem}
 th.n,.data td{text-align:right;white-space:nowrap}
 tbody th{font-weight:400;text-align:left;min-width:13rem}
+#t-gs tbody th{min-width:12rem}
 .data th:first-child{position:sticky;left:0;background:var(--bg);z-index:1;padding-left:.5rem}
 tbody tr+tr>*{border-top:1px solid var(--rule)}
 tr.start>*{color:var(--muted)}
@@ -95,6 +96,6 @@ footer{margin-top:4.5rem;border-top:1px solid var(--rule);padding:1.5rem 0 3rem;
   .sum td{display:grid;grid-template-columns:8.6rem 1fr;gap:.8rem;align-items:baseline}
   .sum b{font-size:1.15rem}
   .sum tbody th{font-size:1.1rem}
-  .data tbody th{min-width:9.5rem;max-width:10.5rem}
+  .data tbody th,#t-gs tbody th{min-width:9.5rem;max-width:10.5rem}
 }
 sup,sub{line-height:0}
