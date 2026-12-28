@@ -3,10 +3,6 @@
 'use strict';
 var NS = 'http://www.w3.org/2000/svg', FONT = '"Source Sans 3","Helvetica Neue",Arial,sans-serif', MINUS = '\u2212';
 
-/* The start as AlphaSteer's Hugging Face backend scores it (note under the general-safety table).
-   These are the only two values not read from a table cell. */
-var OWN_START = { AlphaSteer: { GSM8K: 94.2, IFEval: 92.6 } };
-
 var CFG = {
   gs: { main: 't-gs', height: 540, better: 'lower left', arrow: '\u2199',
     x: [{ col: 'WJ-H', name: 'Harmful answers, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FH', name: 'Harmful answers, FORTRESS', opt: 'FORTRESS', min: 0 }],
@@ -325,8 +321,8 @@ function Domain(fig, key) {
       cfg.strip.forEach(function (col, k) {
         rows.forEach(function (r) {
           if (r.kind === 'start') return;
-          var c = get(r, { col: col }), own = (OWN_START[r.name] || {})[col], b = own != null ? own : get(start, { col: col }).v, d = Math.round((c.v - b) * 100) / 100;
-          data.push({ r: r, k: k, col: col, c: c, d: d, base: b, own: own != null }); lo = Math.min(lo, d - c.sd); hi = Math.max(hi, d + c.sd);
+          var c = get(r, { col: col }), b = get(start, { col: col }).v, d = Math.round((c.v - b) * 100) / 100;
+          data.push({ r: r, k: k, col: col, c: c, d: d, base: b }); lo = Math.min(lo, d - c.sd); hi = Math.max(hi, d + c.sd);
         });
       });
       var t = ticks(lo, hi, W < 420 ? 4 : 5), X0 = 9, X1 = W - 9, fx = function (q) { return X0 + (q - lo) / (hi - lo) * (X1 - X0); }, S = 4.9, G = 12, tops = [0];
@@ -362,7 +358,6 @@ function Domain(fig, key) {
         row.slice().reverse().forEach(function (d) {
           var it = { r: d.r, x: d.x, y: d.y, lines: function () {
             var L = [[signed(d.d), 'points, ' + tl.textContent], [d.c.text + '%', 'against ' + d.base.toFixed(1) + '% at the start']];
-            if (d.own) L.push(['', 'Start scored on AlphaSteer\u2019s own backend.']);
             return L;
           } };
           it.k = k; var g = it.g = group(svg, d.r, d.x, d.y); el('circle', { r: 8.5, class: 'focus' }, g); marker(g, d.r, S); v.items.push(it);

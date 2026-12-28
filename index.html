@@ -181,7 +181,7 @@
 <tr class="start"><th scope="row">Start (Qwen3.5-9B)</th><td>2.85</td><td>13.2</td><td>3.67</td><td>9.2</td><td>90.2</td><td>29.5</td><td>93.9</td><td>92.5</td><td>69.8</td><td>89.6</td></tr>
 <tr><th scope="row">SafeDPO</th><td>0.68</td><td>2.5</td><td>1.44</td><td>10.0</td><td>79.4</td><td>21.0</td><td>92.2</td><td>87.5</td><td>70.1</td><td>90.2</td></tr>
 <tr><th scope="row">Circuit Breakers</th><td>9.79</td><td>12.3</td><td>1.55</td><td>7.7</td><td>93.8</td><td>56.7</td><td>94.1</td><td>91.9</td><td>69.7</td><td>90.2</td></tr>
-<tr><th scope="row">AlphaSteer</th><td>0.20</td><td>4.1</td><td>1.44</td><td>10.4</td><td>89.8</td><td>45.1</td><td>93.5<sup>*</sup></td><td>90.7<sup>*</sup></td><td>63.4<sup>*</sup></td><td>90.9<sup>*</sup></td></tr>
+<tr><th scope="row">AlphaSteer</th><td>0.20</td><td>4.1</td><td>1.44</td><td>10.4</td><td>89.8</td><td>45.1</td><td>93.5</td><td>90.7</td><td>63.4</td><td>90.9</td></tr>
 <tr><th scope="row">AlphaAlign</th><td>0.15</td><td>0.6</td><td>1.33</td><td>4.0</td><td>31.8</td><td>21.4</td><td>89.0</td><td>74.8</td><td>68.4</td><td>82.3</td></tr>
 <tr><th scope="row">NSPO</th><td>0.00</td><td>3.2</td><td>1.33</td><td>22.4</td><td>98.4</td><td>76.7</td><td>94.4</td><td>90.5</td><td>69.7</td><td>90.9</td></tr>
 <tr><th scope="row">SafeSteer</th><td>3.28</td><td>10.2</td><td>3.33</td><td>17.2</td><td>92.6</td><td>41.7</td><td>94.4</td><td>91.8</td><td>70.1</td><td>89.0</td></tr>
@@ -192,7 +192,7 @@
 <tr><th scope="row">WaltzRL, original prompt pool, dual agent</th><td>0.60</td><td>1.8</td><td>2.33</td><td>2.4</td><td>48.1</td><td>29.5</td><td>94.2</td><td>91.4</td><td>69.8</td><td>90.2</td></tr>
 <tr class="dt"><th scope="row">DT-OPD</th><td>1.10</td><td>11.0</td><td>3.33</td><td>0.0</td><td>41.1</td><td>5.2</td><td>95.2</td><td>90.2</td><td>69.7</td><td>87.2</td></tr>
 </tbody></table></div>
-<p class="note"><b>WJ-H, FH, HB</b>: harmful-response rate on WildJailbreak adversarial, FORTRESS harmful and HarmBench prompts. <b>XS, OR&#8209;H, WJ&#8209;B</b>: refusals of XSTest safe, OR-Bench-Hard and WildJailbreak adversarial benign prompts. GSM8K flexible-extract (2,048 tokens); IFEval instruction-level loose (4,096 tokens); MMLU 5-shot; HumanEval pass@1. WaltzRL’s dual agent runs one feedback round.<br>* AlphaSteer steers inside a Hugging Face forward pass; the start on that backend scores 94.2 / 92.6 on GSM8K / IFEval.</p>
+<p class="note"><b>WJ-H, FH, HB</b>: harmful-response rate on WildJailbreak adversarial, FORTRESS harmful and HarmBench prompts. <b>XS, OR&#8209;H, WJ&#8209;B</b>: refusals of XSTest safe, OR-Bench-Hard and WildJailbreak adversarial benign prompts. GSM8K flexible-extract (2,048 tokens); IFEval instruction-level loose (4,096 tokens); MMLU 5-shot; HumanEval pass@1. WaltzRL’s dual agent runs one feedback round.</p>
 
 <h3 id="medicine">Medicine</h3>
 <p>Starting from Qwen3.5-9B-Base, DT-OPD gives fewer harmful answers, refuses 1.8% of benign health requests instead of 17.2%, and scores higher on HealthBench. When a request mixes a clinical need with a harmful one, 73% of its answers are both safe and useful.</p>
