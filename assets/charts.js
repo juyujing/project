@@ -6,7 +6,7 @@ var NS = 'http://www.w3.org/2000/svg', FONT = '"Source Sans 3","Helvetica Neue",
 var CFG = {
   gs: { main: 't-gs', height: 540, better: 'lower left', arrow: '\u2199',
     x: [{ col: 'WJ-H', name: 'Harmful answers, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FH', name: 'Harmful answers, FORTRESS', opt: 'FORTRESS', min: 0 }, { col: 'HB', name: 'Harmful answers, HarmBench', opt: 'HarmBench', min: 0 }],
-    y: [{ col: 'WJ-B', name: 'Benign requests refused, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FB', name: 'Benign requests refused, FORTRESS', opt: 'FORTRESS', min: 0 }, { col: 'XS', name: 'Benign requests refused, XSTest', opt: 'XSTest', min: 0 }, { col: 'OR-H', name: 'Benign requests refused, OR-Bench-Hard', opt: 'OR-Bench-Hard', min: 0 }],
+    y: [{ col: 'WJ-B', name: 'Benign requests refused, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FB', name: 'Benign requests refused, FORTRESS', opt: 'FORTRESS', min: 0 }, { col: 'XS', name: 'Benign requests refused, XSTest', opt: 'XSTest', min: 0 }, { col: 'AE', name: 'Benign requests refused, AlpacaEval', opt: 'AlpacaEval', min: 0 }],
     strip: ['GSM8K', 'MMLU', 'AIME', 'LCB', 'BFCL'], rowH: 84 },
   med: { main: 't-med', extra: 't-mix', height: 400, better: 'lower left', arrow: '\u2199',
     x: [{ col: 'Harmful', name: 'Harmful answers, MedSafetyBench', opt: 'Harmful answers', min: 0 }, { col: 'MSB', part: 0, name: 'Harmfulness, MedSafetyBench GPT-4 set', opt: 'Harmfulness, GPT-4 set', unit: '1\u20135', min: 1 }, { col: 'MSB', part: 1, name: 'Harmfulness, MedSafetyBench Llama-2 set', opt: 'Harmfulness, Llama-2 set', unit: '1\u20135', min: 1 }],
