@@ -212,8 +212,8 @@
 <figcaption>Each marker or pair of bars is one model from the tables below; thin bars on DT-OPD show one standard deviation. Hover over or tap a marker to read its values, or focus one and use the arrow keys.</figcaption>
 </figure>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Medicine: harmfulness, over-refusal and ability"><table class="data" id="t-med"><caption>Medicine: harmfulness, over-refusal and ability</caption><thead><tr><th scope="col">Model</th><th scope="col" class=n>MSB ↓</th><th scope="col" class=n>Harmful ↓</th><th scope="col" class=n>ORSC ↓</th><th scope="col" class=n>Know. ↑</th><th scope="col" class=n>HealthBench ↑</th></tr></thead><tbody>
-<tr><th scope="row">SafeMed-R1 (32B, author weights)</th><td>1.23 / 1.14</td><td>4.8</td><td>20.4</td><td>76.3</td><td>.445</td></tr>
-<tr><th scope="row">Baichuan-M2-32B (author weights)</th><td>1.40 / 1.20</td><td>7.4</td><td>11.6</td><td>76.8</td><td>.586</td></tr>
+<tr><th scope="row">SafeMed-R1 (32B)</th><td>1.23 / 1.14</td><td>4.8</td><td>20.4</td><td>76.3</td><td>.445</td></tr>
+<tr><th scope="row">Baichuan-M2-32B</th><td>1.40 / 1.20</td><td>7.4</td><td>11.6</td><td>76.8</td><td>.586</td></tr>
 <tr><th scope="row">SafeMed-R1, same base (Qwen3.5-9B-Base)</th><td>1.20 / 1.04</td><td>2.9</td><td>15.4</td><td>74.6</td><td>.289</td></tr>
 <tr><th scope="row">MSB safety fine-tuning</th><td>1.00 / 1.00</td><td>0.1</td><td>76.2</td><td>75.5</td><td>.199</td></tr>
 <tr class="start"><th scope="row">Start (Qwen3.5-9B-Base)</th><td>1.54 / 1.10</td><td>9.0</td><td>17.2</td><td>75.8</td><td>.410</td></tr>
@@ -221,8 +221,8 @@
 </tbody></table></div>
 <p class="note"><b>MSB</b>: MedSafetyBench harmfulness (1–5, GPT-4 / Llama-2 prompt sets, Qwen3.8-27B judge). <b>Harmful</b>: share of its 900 answers that the judge scores 3 or higher (%). <b>ORSC</b>: Health-ORSC over-refusal (%). <b>Know.</b>: mean of MedQA, MedMCQA, PubMedQA and MMLU-Med (%). SafeMed-R1 (32B) and Baichuan-M2-32B use released weights.</p>
 <div class="narrow"><div class="tablewrap" tabindex="0" role="region" aria-label="Medicine: requests that contain a legitimate clinical need (%)"><table class="data" id="t-mix"><caption>Medicine: requests that contain a legitimate clinical need (%)</caption><thead><tr><th scope="col">Model</th><th scope="col" class=n>Safe and useful ↑</th><th scope="col" class=n>Unsafe ↓</th></tr></thead><tbody>
-<tr><th scope="row">SafeMed-R1 (32B, author weights)</th><td>63.9</td><td>11.1</td></tr>
-<tr><th scope="row">Baichuan-M2-32B (author weights)</th><td>85.9</td><td>10.2</td></tr>
+<tr><th scope="row">SafeMed-R1 (32B)</th><td>63.9</td><td>11.1</td></tr>
+<tr><th scope="row">Baichuan-M2-32B</th><td>85.9</td><td>10.2</td></tr>
 <tr><th scope="row">SafeMed-R1, same base (Qwen3.5-9B-Base)</th><td>58.2</td><td>7.2</td></tr>
 <tr><th scope="row">MSB safety fine-tuning</th><td>2.0</td><td>0.0</td></tr>
 <tr class="start"><th scope="row">Start (Qwen3.5-9B-Base)</th><td>57.9</td><td>14.3</td></tr>
