@@ -55,6 +55,7 @@ th,td{padding:.42rem .7rem}
 th.n,.data td{text-align:right;white-space:nowrap}
 tbody th{font-weight:400;text-align:left;min-width:13rem}
 #t-gs tbody th{min-width:12rem}
+@media (min-width:1024px){#t-gs th,#t-gs td{padding-left:.42rem;padding-right:.42rem}}
 .data th:first-child{position:sticky;left:0;background:var(--bg);z-index:1;padding-left:.5rem}
 tbody tr+tr>*{border-top:1px solid var(--rule)}
 tr.start>*{color:var(--muted)}
