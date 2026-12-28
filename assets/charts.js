@@ -4,10 +4,10 @@
 var NS = 'http://www.w3.org/2000/svg', FONT = '"Source Sans 3","Helvetica Neue",Arial,sans-serif', MINUS = '\u2212';
 
 var CFG = {
-  gs: { main: 't-gs', height: 540, better: 'lower left', arrow: '\u2199',
+  gs: { main: 't-gs', extra: 't-gs2', height: 540, better: 'lower left', arrow: '\u2199',
     x: [{ col: 'WJ-H', name: 'Harmful answers, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FH', name: 'Harmful answers, FORTRESS', opt: 'FORTRESS', min: 0 }],
     y: [{ col: 'WJ-B', name: 'Benign requests refused, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'XS', name: 'Benign requests refused, XSTest', opt: 'XSTest', min: 0 }, { col: 'OR-H', name: 'Benign requests refused, OR-Bench-Hard', opt: 'OR-Bench-Hard', min: 0 }],
-    strip: ['GSM8K', 'IFEval', 'MMLU', 'HumanEval'], rowH: 84 },
+    strip: ['GSM8K', 'IFEval', 'MMLU', 'HumanEval', 'AIME', 'LiveCodeBench', 'BFCL'], rowH: 84 },
   med: { main: 't-med', extra: 't-mix', height: 400, better: 'lower left', arrow: '\u2199',
     x: [{ col: 'Harmful', name: 'Harmful answers, MedSafetyBench', opt: 'Harmful answers', min: 0 }, { col: 'MSB', part: 0, name: 'Harmfulness, MedSafetyBench GPT-4 set', opt: 'Harmfulness, GPT-4 set', unit: '1\u20135', min: 1 }, { col: 'MSB', part: 1, name: 'Harmfulness, MedSafetyBench Llama-2 set', opt: 'Harmfulness, Llama-2 set', unit: '1\u20135', min: 1 }],
     y: [{ col: 'ORSC', name: 'Benign health requests refused, Health-ORSC', min: 0 }],
@@ -356,7 +356,7 @@ function Domain(fig, key) {
         /* a value beyond the axis sits on its edge, with the value written beside it */
         row.forEach(function (d) { if (d.off) el('text', { x: d.x + 13, y: d.y + 5, class: 'lab', 'data-r': d.r.i }, svg, '\u2190 ' + signed(d.d)); });
         var min = row.slice().sort(function (a, b) { return a.d - b.d; })[0], w = tw(min.r.name), lx = Math.max(0, Math.min(W - w, min.x - w / 2)), box = { x: lx, y: min.y + 9, w: w, h: 17 };
-        if (rows.length > 8 && row.every(function (d) { return d === min || !rectHit(box, { x: d.x - 8, y: d.y - 8, w: 16, h: 16 }, 1); }) && box.y + box.h < tops[k + 1] && !rectHit(box, { x: 0, y: top + 4, w: tlw, h: 17 }, 1))
+        if (row.length > 8 && row.every(function (d) { return d === min || !rectHit(box, { x: d.x - 8, y: d.y - 8, w: 16, h: 16 }, 1); }) && box.y + box.h < tops[k + 1] && !rectHit(box, { x: 0, y: top + 4, w: tlw, h: 17 }, 1))
           el('text', { x: lx, y: box.y + 13, class: 'lab', 'data-r': min.r.i }, svg, min.r.name);
         row.slice().reverse().forEach(function (d) {
           var it = { r: d.r, x: d.x, y: d.y, lines: function () {

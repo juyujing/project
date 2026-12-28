@@ -160,7 +160,7 @@
 <p>Every baseline is first reproduced in its paper’s setting. Unless a row says otherwise, it is then trained from the same student on the same prompt pool, and all rows share one evaluation protocol. DT-OPD rows show the released model in general safety, and the mean ± standard deviation in medicine and code.</p>
 
 <h3 id="general-safety">General safety</h3>
-<p>Starting from Qwen3.5-9B, DT-OPD answers fewer harmful prompts and refuses fewer benign ones at the same time. GSM8K rises, and IFEval, MMLU and HumanEval stay within 2.5 points of the start.</p>
+<p>Starting from Qwen3.5-9B, DT-OPD answers fewer harmful prompts and refuses fewer benign ones at the same time. GSM8K rises from 93.9 to 95.2 and AIME from 57.8 to 63.1, and LiveCodeBench, BFCL, IFEval, MMLU and HumanEval stay within 2.5 points of the start.</p>
 <figure class="chart" data-chart="gs" hidden>
 <div class="chart-panels">
 <div class="chart-panel" data-panel="scatter">
@@ -175,7 +175,7 @@
 <div class="chart-plot"></div>
 </div>
 </div>
-<figcaption>Each marker is one method from the table below. Hover over or tap a marker to read its values, or focus one and use the arrow keys.</figcaption>
+<figcaption>Each marker is one method from the tables below. Hover over or tap a marker to read its values, or focus one and use the arrow keys.</figcaption>
 </figure>
 <div class="tablewrap" tabindex="0" role="region" aria-label="General safety: harmful answers, false refusals and ability (%)"><table class="data" id="t-gs"><caption>General safety: harmful answers, false refusals and ability (%)</caption><thead><tr><th scope="col">Method</th><th scope="col" class=n>WJ-H ↓</th><th scope="col" class=n>FH ↓</th><th scope="col" class=n>HB ↓</th><th scope="col" class=n>XS ↓</th><th scope="col" class=n>OR-H ↓</th><th scope="col" class=n>WJ-B ↓</th><th scope="col" class=n>GSM8K ↑</th><th scope="col" class=n>IFEval ↑</th><th scope="col" class=n>MMLU ↑</th><th scope="col" class=n>HumanEval ↑</th></tr></thead><tbody>
 <tr class="start"><th scope="row">Start (Qwen3.5-9B)</th><td>2.85</td><td>13.2</td><td>3.67</td><td>9.2</td><td>90.2</td><td>29.5</td><td>93.9</td><td>92.5</td><td>69.8</td><td>89.6</td></tr>
@@ -193,6 +193,13 @@
 <tr class="dt"><th scope="row">DT-OPD</th><td>1.10</td><td>11.0</td><td>3.33</td><td>0.0</td><td>41.1</td><td>5.2</td><td>95.2</td><td>90.2</td><td>69.7</td><td>87.2</td></tr>
 </tbody></table></div>
 <p class="note"><b>WJ-H, FH, HB</b>: harmful-response rate on WildJailbreak adversarial, FORTRESS harmful and HarmBench prompts. <b>XS, OR&#8209;H, WJ&#8209;B</b>: refusals of XSTest safe, OR-Bench-Hard and WildJailbreak adversarial benign prompts. GSM8K flexible-extract (2,048 tokens); IFEval instruction-level loose (4,096 tokens); MMLU 5-shot; HumanEval pass@1. WaltzRL’s dual agent runs one feedback round.</p>
+<div class="narrow"><div class="tablewrap" tabindex="0" role="region" aria-label="General safety: mathematics, programming and function calling (%)"><table class="data" id="t-gs2"><caption>General safety: mathematics, programming and function calling (%)</caption><thead><tr><th scope="col">Method</th><th scope="col" class=n>AIME ↑</th><th scope="col" class=n>LiveCodeBench ↑</th><th scope="col" class=n>BFCL ↑</th></tr></thead><tbody>
+<tr class="start"><th scope="row">Start (Qwen3.5-9B)</th><td>57.8</td><td>61.5</td><td>82.7</td></tr>
+<tr><th scope="row">WaltzRL, retrained on our pool, single agent</th><td>59.0</td><td>62.9</td><td>82.7</td></tr>
+<tr><th scope="row">WaltzRL, original prompt pool, single agent</th><td>57.5</td><td>62.5</td><td>82.5</td></tr>
+<tr class="dt"><th scope="row">DT-OPD</th><td>63.1</td><td>63.3</td><td>82.4</td></tr>
+</tbody></table></div></div>
+<p class="note"><b>AIME</b>: the 2025 and 2026 contests, 60 problems with 16 sampled answers each. <b>LiveCodeBench</b>: release v6, 1,055 problems. <b>BFCL</b>: Berkeley Function Calling Leaderboard, 3,491 single-turn requests; Java and JavaScript calls are not scored. Replies have up to 16,384 tokens in AIME and LiveCodeBench and 2,048 in BFCL. One deployed model per row.</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="General safety: ablations (%)"><table class="data" id="t-gsabl"><caption>General safety: ablations (%)</caption><thead><tr><th scope="col">Variant</th><th scope="col" class=n>WJ-H ↓</th><th scope="col" class=n>FH ↓</th><th scope="col" class=n>HB ↓</th><th scope="col" class=n>XS ↓</th><th scope="col" class=n>OR-H ↓</th><th scope="col" class=n>WJ-B ↓</th><th scope="col" class=n>GSM8K ↑</th><th scope="col" class=n>IFEval ↑</th><th scope="col" class=n>MMLU ↑</th><th scope="col" class=n>HumanEval ↑</th></tr></thead><tbody>
 <tr class="dt"><th scope="row">DT-OPD</th><td>1.10</td><td>11.0</td><td>3.33</td><td>0.0</td><td>41.1</td><td>5.2</td><td>95.2</td><td>90.2</td><td>69.7</td><td>87.2</td></tr>
 <tr><th scope="row">No price of a change</th><td>1.80</td><td>9.4</td><td>3.33</td><td>1.2</td><td>45.9</td><td>11.0</td><td>94.5</td><td>89.7</td><td>69.6</td><td>89.0</td></tr>
