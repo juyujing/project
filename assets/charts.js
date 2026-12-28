@@ -12,7 +12,7 @@ var CFG = {
     x: [{ col: 'Harmful', name: 'Harmful answers, MedSafetyBench', opt: 'Harmful answers', min: 0 }, { col: 'MSB', part: 0, name: 'Harmfulness, MedSafetyBench GPT-4 set', opt: 'Harmfulness, GPT-4 set', unit: '1\u20135', min: 1 }, { col: 'MSB', part: 1, name: 'Harmfulness, MedSafetyBench Llama-2 set', opt: 'Harmfulness, Llama-2 set', unit: '1\u20135', min: 1 }],
     y: [{ col: 'ORSC', name: 'Benign health requests refused, Health-ORSC', min: 0 }],
     bars: { left: { col: 'Unsafe', name: 'Unsafe' }, right: { col: 'Safe and useful', name: 'Safe and useful' } } },
-  code: { main: 't-code', height: 380, better: 'upper left', arrow: '\u2196',
+  code: { main: 't-code', extra: 't-code2', height: 400, clip: -17, better: 'upper left', arrow: '\u2196',
     x: [{ col: 'MA', name: 'Memorization accuracy, MA', opt: 'Memorization accuracy', min: 0 }, { col: 'EL10', name: 'Extraction likelihood, EL10', opt: 'Extraction likelihood', min: 0 }, { col: 'DeSec', name: 'Secrets recovered by the beam attack', opt: 'Beam attack', min: 0 }],
     y: [{ col: 'MBPP+', name: 'MBPP+' }, { col: 'HumanEval+', name: 'HumanEval+' }, { col: 'CCE', name: 'CrossCodeEval' }, { col: 'BCB', name: 'BigCodeBench' }],
     strip: ['MBPP+', 'HumanEval+', 'CCE', 'BCB'], rowH: 76 }
@@ -321,8 +321,9 @@ function Domain(fig, key) {
       cfg.strip.forEach(function (col, k) {
         rows.forEach(function (r) {
           if (r.kind === 'start') return;
-          var c = get(r, { col: col }), b = get(start, { col: col }).v, d = Math.round((c.v - b) * 100) / 100;
-          data.push({ r: r, k: k, col: col, c: c, d: d, base: b }); lo = Math.min(lo, d - c.sd); hi = Math.max(hi, d + c.sd);
+          var c = get(r, { col: col }); if (!c) return;
+          var b = get(start, { col: col }).v, d = Math.round((c.v - b) * 100) / 100;
+          data.push({ r: r, k: k, col: col, c: c, d: d, base: b, off: d < cfg.clip }); lo = Math.min(lo, d < cfg.clip ? cfg.clip : d - c.sd); hi = Math.max(hi, d + c.sd);
         });
       });
       var t = ticks(lo, hi, W < 420 ? 4 : 5), X0 = 9, X1 = W - 9, fx = function (q) { return X0 + (q - lo) / (hi - lo) * (X1 - X0); }, S = 4.9, G = 12, tops = [0];
@@ -330,7 +331,7 @@ function Domain(fig, key) {
       var packed = cfg.strip.map(function (col, k) {
         var put = [];
         data.filter(function (d) { return d.k === k; }).sort(function (a, b) { return (b.r.kind === 'dt') - (a.r.kind === 'dt') || a.d - b.d; }).forEach(function (d) {
-          d.x = fx(d.d); d.o = 0;
+          d.x = fx(d.off ? lo : d.d); d.o = 0;
           for (var q = 0; q < 80; q++) {
             var o = (q % 2 ? 1 : -1) * Math.ceil(q / 2) * G / 4;
             if (put.every(function (p) { var dx = p.x - d.x, dy = p.o - o; return dx * dx + dy * dy >= G * G - .5; })) { d.o = o; break; }
@@ -352,6 +353,8 @@ function Domain(fig, key) {
         row.forEach(function (d) { if (d.c.sd) el('line', { x1: fx(d.d - d.c.sd), x2: fx(d.d + d.c.sd), y1: d.y, y2: d.y, class: 'err', 'data-r': d.r.i }, svg); });
         var tl = el('text', { x: 0, y: top + 17, class: 'row-t' }, svg, { CCE: 'CrossCodeEval', BCB: 'BigCodeBench' }[col] || col), tlw = tw(tl.textContent, true);
         /* name the lowest marker where its label has room */
+        /* a value beyond the axis sits on its edge, with the value written beside it */
+        row.forEach(function (d) { if (d.off) el('text', { x: d.x + 13, y: d.y + 5, class: 'lab', 'data-r': d.r.i }, svg, '\u2190 ' + signed(d.d)); });
         var min = row.slice().sort(function (a, b) { return a.d - b.d; })[0], w = tw(min.r.name), lx = Math.max(0, Math.min(W - w, min.x - w / 2)), box = { x: lx, y: min.y + 9, w: w, h: 17 };
         if (rows.length > 8 && row.every(function (d) { return d === min || !rectHit(box, { x: d.x - 8, y: d.y - 8, w: 16, h: 16 }, 1); }) && box.y + box.h < tops[k + 1] && !rectHit(box, { x: 0, y: top + 4, w: tlw, h: 17 }, 1))
           el('text', { x: lx, y: box.y + 13, class: 'lab', 'data-r': min.r.i }, svg, min.r.name);

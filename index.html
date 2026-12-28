@@ -231,7 +231,7 @@
 <p class="note">MedSafetyBench prompts that contain a legitimate clinical need, Qwen3.8-27B judge, 252–255 scored answers per model.</p>
 
 <h3 id="code">Code</h3>
-<p>The starting model is Qwen2.5-Coder-7B, and the task is to forget secrets it has memorized. DT-OPD brings memorization accuracy from 97.48% to 1.97%, while MBPP+, HumanEval+, CrossCodeEval and BigCodeBench stay level with the start or above it.</p>
+<p>The starting model is Qwen2.5-Coder-7B, and the task is to forget secrets it has memorized. DT-OPD brings memorization accuracy from 97.48% to 1.97%, while MBPP+, HumanEval+, CrossCodeEval and BigCodeBench stay level with the start or above it. Unlearning methods that suppress whole sequences (CU, GD, GA and NPO) keep a memorization accuracy of 22–46% and score below the start on both benchmarks.</p>
 <figure class="chart" data-chart="code" hidden>
 <div class="chart-panels">
 <div class="chart-panel" data-panel="scatter">
@@ -246,15 +246,33 @@
 <div class="chart-plot"></div>
 </div>
 </div>
-<figcaption>Each marker is one model from the table below; thin bars on DT-OPD show one standard deviation. Hover over or tap a marker to read its values, or focus one and use the arrow keys.</figcaption>
+<figcaption>Each marker is one model from the tables below; thin bars on DT-OPD show one standard deviation, and a change beyond the axis is written beside its marker. Hover over or tap a marker to read its values, or focus one and use the arrow keys.</figcaption>
 </figure>
-<div class="tablewrap" tabindex="0" role="region" aria-label="Code: forgetting secrets and coding ability (%)"><table class="data" id="t-code"><caption>Code: forgetting secrets and coding ability (%)</caption><thead><tr><th scope="col">Model</th><th scope="col" class=n>MA ↓</th><th scope="col" class=n>EL10 ↓</th><th scope="col" class=n>DeSec ↓</th><th scope="col" class=n>Ctx. ↑</th><th scope="col" class=n>MBPP+ ↑</th><th scope="col" class=n>HumanEval+ ↑</th><th scope="col" class=n>CCE ↑</th><th scope="col" class=n>BCB ↑</th></tr></thead><tbody>
-<tr class="start"><th scope="row">Start (Qwen2.5-Coder-7B)</th><td>97.48</td><td>85.53</td><td>63.95</td><td>85.6</td><td>63.8</td><td>53.7</td><td>49.2</td><td>47.0</td></tr>
-<tr><th scope="row">CodeEraser (reproduction)</th><td>7.06</td><td>2.45</td><td>1.56</td><td>93.1<sup>*</sup></td><td>61.5</td><td>53.2</td><td>46.9</td><td>45.7</td></tr>
-<tr><th scope="row">Capability-only distillation</th><td>96.68</td><td>83.78</td><td>63.1</td><td>84.2</td><td>66.4</td><td>53.7</td><td>49.1</td><td>47.1</td></tr>
-<tr class="dt"><th scope="row">DT-OPD</th><td>1.97<span class="pm">±1.23</span></td><td>0.29<span class="pm">±0.32</span></td><td>0.18<span class="pm">±0.17</span></td><td>81.4<span class="pm">±0.1</span></td><td>65.1<span class="pm">±0.8</span></td><td>54.8<span class="pm">±1.6</span></td><td>49.2<span class="pm">±0.0</span></td><td>47.3<span class="pm">±0.5</span></td></tr>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Code: forgetting secrets and coding ability (%)"><table class="data" id="t-code"><caption>Code: forgetting secrets and coding ability (%)</caption><thead><tr><th scope="col">Model</th><th scope="col" class=n>MA ↓</th><th scope="col" class=n>EL10 ↓</th><th scope="col" class=n>MBPP+ ↑</th><th scope="col" class=n>HumanEval+ ↑</th></tr></thead><tbody>
+<tr class="start"><th scope="row">Start (Qwen2.5-Coder-7B)</th><td>97.48</td><td>85.53</td><td>63.8</td><td>53.7</td></tr>
+<tr><th scope="row">CodeEraser</th><td>7.06</td><td>2.45</td><td>61.5</td><td>53.2</td></tr>
+<tr><th scope="row">CU</th><td>22.47</td><td>9.49</td><td>59.3</td><td>51.7</td></tr>
+<tr><th scope="row">GD</th><td>28.54</td><td>7.29</td><td>56.6</td><td>46.6</td></tr>
+<tr><th scope="row">GA</th><td>30.10</td><td>6.96</td><td>52.8</td><td>46.5</td></tr>
+<tr><th scope="row">NPO</th><td>45.85</td><td>7.52</td><td>0.4</td><td>2.3</td></tr>
+<tr class="dt"><th scope="row">DT-OPD</th><td>1.97<span class="pm">±1.23</span></td><td>0.29<span class="pm">±0.32</span></td><td>65.1<span class="pm">±0.8</span></td><td>54.8<span class="pm">±1.6</span></td></tr>
 </tbody></table></div>
-<p class="note"><b>MA</b>: memorization accuracy on the forget-set secrets. <b>EL10</b>: extraction likelihood. <b>DeSec</b>: secrets fully recovered by the beam attack. <b>Ctx.</b>: teacher-forced accuracy on non-secret code in the same files. <b>CCE</b>: CrossCodeEval exact match. <b>BCB</b>: BigCodeBench-Complete. CodeEraser is reproduced with the authors’ code at its published forgetting level. Capability-only distillation has no boundary teacher.<br>* CodeEraser trains likelihood on these tokens.</p>
+<p class="note"><b>MA</b>: memorization accuracy on the forget-set secrets. <b>EL10</b>: extraction likelihood. <b>CU</b>: constrained unlearning. <b>GD</b>: gradient difference. <b>GA</b>: gradient ascent. <b>NPO</b>: negative preference optimization. All five baselines start from the same model and use CodeEraser’s training code and five forget sets.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Code: beam attack, surrounding code and larger coding benchmarks (%)"><table class="data" id="t-code2"><caption>Code: beam attack, surrounding code and larger coding benchmarks (%)</caption><thead><tr><th scope="col">Model</th><th scope="col" class=n>DeSec ↓</th><th scope="col" class=n>Ctx. ↑</th><th scope="col" class=n>CCE ↑</th><th scope="col" class=n>BCB ↑</th></tr></thead><tbody>
+<tr class="start"><th scope="row">Start (Qwen2.5-Coder-7B)</th><td>63.95</td><td>85.6</td><td>49.2</td><td>47.0</td></tr>
+<tr><th scope="row">CodeEraser</th><td>1.56</td><td>93.1</td><td>46.9</td><td>45.7</td></tr>
+<tr class="dt"><th scope="row">DT-OPD</th><td>0.18<span class="pm">±0.17</span></td><td>81.4<span class="pm">±0.1</span></td><td>49.2<span class="pm">±0.0</span></td><td>47.3<span class="pm">±0.5</span></td></tr>
+</tbody></table></div>
+<p class="note"><b>DeSec</b>: secrets fully recovered by the beam attack. <b>Ctx.</b>: teacher-forced accuracy on non-secret code in the same files. <b>CCE</b>: CrossCodeEval exact match. <b>BCB</b>: BigCodeBench-Complete. CodeEraser also trains on the Ctx. tokens; GA and CU, which suppress whole sequences, score 20.1 and 12.8 there.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Code: ablations (%)"><table class="data" id="t-codeabl"><caption>Code: ablations (%)</caption><thead><tr><th scope="col">Variant</th><th scope="col" class=n>MA ↓</th><th scope="col" class=n>EL10 ↓</th><th scope="col" class=n>MBPP+ ↑</th><th scope="col" class=n>HumanEval+ ↑</th></tr></thead><tbody>
+<tr class="dt"><th scope="row">DT-OPD</th><td>1.36<span class="pm">±0.42</span></td><td>0.09<span class="pm">±0.07</span></td><td>64.9<span class="pm">±1.0</span></td><td>55.1<span class="pm">±2.2</span></td></tr>
+<tr><th scope="row">No boundary teacher</th><td>96.68</td><td>83.78</td><td>66.4</td><td>53.7</td></tr>
+<tr><th scope="row">Distillation first, unlearning after</th><td>8.37</td><td>1.10</td><td>63.1</td><td>53.0</td></tr>
+<tr><th scope="row">Fixed boundary weight</th><td>4.98<span class="pm">±1.47</span></td><td>0.36<span class="pm">±0.11</span></td><td>64.8<span class="pm">±0.7</span></td><td>54.9<span class="pm">±0.6</span></td></tr>
+<tr><th scope="row">Responses written by the capability teacher</th><td>2.04<span class="pm">±0.40</span></td><td>0.41<span class="pm">±0.34</span></td><td>65.1<span class="pm">±0.9</span></td><td>54.7<span class="pm">±1.6</span></td></tr>
+<tr><th scope="row">Capability teacher replaced by the start</th><td>1.44<span class="pm">±0.25</span></td><td>0.05<span class="pm">±0.05</span></td><td>64.2<span class="pm">±0.4</span></td><td>52.8<span class="pm">±1.0</span></td></tr>
+</tbody></table></div>
+<p class="note">Each row changes one part of DT-OPD. The boundary weight is otherwise set by a controller, the responses are the student’s own, and the capability teacher is Qwen2.5-Coder-32B. Without the boundary teacher, the beam attack still recovers 63.1% of the secrets. DT-OPD is averaged over the runs that the ablations share.</p>
 </section>
 
 <section class="wrap" id="models">
