@@ -55,13 +55,22 @@ th,td{padding:.42rem .7rem}
 th.n,.data td{text-align:right;white-space:nowrap}
 tbody th{font-weight:400;text-align:left;min-width:13rem}
 #t-gs tbody th{min-width:12rem}
-@media (min-width:1024px){#t-gs th,#t-gs td{padding-left:.42rem;padding-right:.42rem}}
+@media (min-width:1024px){#t-gs{font-size:.92rem}#t-gs th,#t-gs td{padding-left:.27rem;padding-right:.27rem}#t-gs tbody th{min-width:9.6rem}#t-gs .pm{display:block;margin:0;line-height:1.1}}
 .data th:first-child{position:sticky;left:0;background:var(--bg);z-index:1;padding-left:.5rem}
 tbody tr+tr>*{border-top:1px solid var(--rule)}
 tr.start>*{color:var(--muted)}
 tr.dt>*,tr.dt>th:first-child{background:var(--dt-soft)}
 tr.dt th,tr.dt td{font-weight:600}
 .pm{color:var(--muted);font-weight:400;font-size:.86em;margin-left:.1em}
+.pairs thead td{border-bottom:1px solid var(--line);font-weight:400}
+.pairs thead tr:first-child th{border-bottom:0;padding-bottom:0}
+.pairs thead tr+tr th{border-top:0;font-weight:400;color:var(--muted)}
+.pairs thead tr+tr td{color:var(--muted)}
+.pairs tbody{border-top:1px solid var(--line)}
+.pairs tr.grp th{font-weight:600;padding-top:.7rem}
+.pairs tr.grp+tr>*{border-top:0}
+.from{color:var(--muted)}
+u{text-underline-offset:.18em;text-decoration-thickness:.08em}
 .note{font-family:var(--sans);font-size:1rem;line-height:1.5;color:var(--muted);max-width:52rem}
 .note b{color:var(--ink);font-weight:600}
 /* figures */

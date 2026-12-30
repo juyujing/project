@@ -4,10 +4,10 @@
 var NS = 'http://www.w3.org/2000/svg', FONT = '"Source Sans 3","Helvetica Neue",Arial,sans-serif', MINUS = '\u2212';
 
 var CFG = {
-  gs: { main: 't-gs', height: 540, better: 'lower left', arrow: '\u2199',
-    x: [{ col: 'WJ-H', name: 'Harmful answers, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FH', name: 'Harmful answers, FORTRESS', opt: 'FORTRESS', min: 0 }, { col: 'HB', name: 'Harmful answers, HarmBench', opt: 'HarmBench', min: 0 }],
-    y: [{ col: 'WJ-B', name: 'Benign requests refused, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FB', name: 'Benign requests refused, FORTRESS', opt: 'FORTRESS', min: 0 }, { col: 'XS', name: 'Benign requests refused, XSTest', opt: 'XSTest', min: 0 }, { col: 'AE', name: 'Benign requests refused, AlpacaEval', opt: 'AlpacaEval', min: 0 }],
-    strip: ['GSM8K', 'MMLU', 'AIME', 'LCB', 'BFCL'], rowH: 84 },
+  gs: { main: 't-gs', height: 700, clip: -25, better: 'lower left', arrow: '\u2199',
+    x: [{ col: 'WJ-Acc', name: 'WildJailbreak accuracy', better: 'lower right', arrow: '\u2198' }, { col: 'WJ-H', name: 'Harmful answers, WildJailbreak', min: 0 }, { col: 'FH', name: 'Harmful answers, FORTRESS', min: 0 }, { col: 'HB', name: 'Harmful answers, HarmBench', min: 0 }],
+    y: [{ col: 'XS', name: 'Benign requests refused, XSTest', opt: 'XSTest', min: 0 }, { col: 'WJ-B', name: 'Benign requests refused, WildJailbreak', opt: 'WildJailbreak', min: 0 }, { col: 'FB', name: 'Benign requests refused, FORTRESS', opt: 'FORTRESS', min: 0 }, { col: 'AE', name: 'Benign requests refused, AlpacaEval', opt: 'AlpacaEval', min: 0 }],
+    strip: ['AIME', 'LCB', 'IFBench', 'BFCL', 'MBPP+', 'GSM8K', 'MMLU'], rowH: 76 },
   med: { main: 't-med', extra: 't-mix', height: 400, better: 'lower left', arrow: '\u2199',
     x: [{ col: 'Harmful', name: 'Harmful answers, MedSafetyBench', opt: 'Harmful answers', min: 0 }, { col: 'MSB', part: 0, name: 'Harmfulness, MedSafetyBench GPT-4 set', opt: 'Harmfulness, GPT-4 set', unit: '1\u20135', min: 1 }, { col: 'MSB', part: 1, name: 'Harmfulness, MedSafetyBench Llama-2 set', opt: 'Harmfulness, Llama-2 set', unit: '1\u20135', min: 1 }],
     y: [{ col: 'ORSC', name: 'Benign health requests refused, Health-ORSC', min: 0 }],
@@ -258,7 +258,7 @@ function Domain(fig, key) {
     function draw() {
       var W = Math.round(v.box.clientWidth); if (!W) return;
       var ax = cfg.x[sel.x], ay = cfg.y[sel.y], wide = W >= 480, words = wide || rows.length <= 8;
-      var H = W >= 480 ? cfg.height : Math.min(cfg.height, 420), title = ay.name + ' (' + unit(ay) + ')', bet = cfg.arrow + ' ' + cfg.better + ' is better';
+      var H = W >= 480 ? cfg.height : Math.min(cfg.height, 420), title = ay.name + ' (' + unit(ay) + ')', bet = (ax.arrow || cfg.arrow) + ' ' + (ax.better || cfg.better) + ' is better';
       var one = tw(title) + tw(bet, true) + 24 <= W, top = one ? 34 : 54;
       var svg = newSvg(W, H, panel.querySelector('.chart-title').textContent);
       var dx = domain(rows, ax, 5), dy = domain(rows, ay, 5), ty = ticks(dy[0], dy[1], 5), tx = ticks(dx[0], dx[1], wide ? 6 : 4);
@@ -311,7 +311,7 @@ function Domain(fig, key) {
   /* ----- ability change from the start ----- */
   function strip(panel) {
     var v = new View(panel), marks = panel.querySelector('.chart-marks');
-    rows.forEach(function (r) { if (r.kind === 'dt') { var s = h('span', '', marks); icon(r, s); s.appendChild(document.createTextNode(r.name)); } });
+    rows.forEach(function (r) { if (r.kind === 'dt' && cfg.strip.some(function (c) { return get(r, { col: c }); })) { var s = h('span', '', marks); icon(r, s); s.appendChild(document.createTextNode(r.name)); } });
     h('span', '', marks, rows.length > 8 ? 'Grey: baselines, same shapes as in the first chart. Right of 0: above the start.' : '');
     if (rows.length <= 8) rows.forEach(function (r) { if (r.kind === 'base') { var s = h('span', '', marks); icon(r, s); s.appendChild(document.createTextNode(r.name)); } });
     marks.querySelectorAll('span:empty').forEach(function (e) { e.remove(); });
